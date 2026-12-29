@@ -28,7 +28,7 @@ window.AIB.store = (function () {
   ];
   const MODES = [["auto", "خودکار"], ["light", "روشن"], ["dark", "تیره"]];
   const root = document.documentElement, S = window.AIB.store;
-  let look = { p: "turquoise", m: "auto" };
+  let look = { p: "olive", m: "auto" };
   look = Object.assign(look, S.get(KEY) || {});
   const apply = () => {
     if (look.p === "amber") root.removeAttribute("data-palette"); else root.dataset.palette = look.p;
@@ -52,7 +52,7 @@ window.AIB.store = (function () {
         <div class="sw">${PAL.map(p => `<button type="button" data-p="${p.id}"><span class="chip" style="background:${p.bg}"><b style="background:${p.ink}"></b><s style="background:${p.acc}"></s></span>${p.n}</button>`).join("")}</div>
         <h4 style="margin-top:14px">روشنایی</h4>
         <div class="seg">${MODES.map(([id, n]) => `<button type="button" data-m="${id}">${n}</button>`).join("")}</div>
-        <p class="hint">انتخاب شما فقط در همین مرورگر ذخیره می‌شود و روی همه‌ی درس‌ها اعمال می‌شود.</p>
+        <p class="hint">انتخاب شما فقط در همین مرورگر ذخیره می‌شود و روی همه‌ی موردها اعمال می‌شود.</p>
       </div>`;
     const before = bar.querySelector("[data-present]") || bar.lastElementChild;
     bar.insertBefore(box, before && before.matches(".btn,[data-present]") ? before : null);
