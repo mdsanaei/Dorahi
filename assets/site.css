@@ -483,7 +483,7 @@ main h1,main h2{text-wrap:balance}
 .duo > div{border-radius:16px;padding:16px 18px;background:var(--panel);border:2px solid transparent}
 .alt .duo > div{background:var(--bg)}
 .duo b{display:block;margin-bottom:4px}
-.duo p{margin:0;font-size:.95em;text-align:start}
+.duo p{margin:0;font-size:.95em}
 .who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
 .who div{border-radius:16px;padding:16px;background:var(--bg);border:1px solid var(--line)}
 .who b{display:block}.who small{color:var(--slate);font-size:.8em;line-height:1.8;display:block}
@@ -511,16 +511,22 @@ button.blind i{font-style:normal;font-size:30px;font-weight:800;line-height:1;co
 .pa{--p:light-dark(#1f5fbf,#8db8ff)}
 .pb{--p:light-dark(#a02c78,#f09bd0)}
 .pc{--p:light-dark(#0c7566,#62d5bf)}
-b.pa,b.pb,b.pc{color:var(--p)}
-main .duo > .pa,main .duo > .pb,main .duo > .pc,main .pbox{background:color-mix(in srgb,var(--p) 11%,var(--bg));border:2px solid var(--p)}
-.duo > .pa > b,.duo > .pb > b,.duo > .pc > b,.pbox > b{color:var(--p)}
+.pd{--p:light-dark(#9a4a00,#f0ad6c)}
+.pe{--p:light-dark(#6240b8,#bda6ff)}
+b.pa,b.pb,b.pc,b.pd,b.pe{color:var(--p)}
+/* a name inside running text, coloured by site.js; on a filled background it sits on a small plate of its own */
+.nm{color:var(--p);font-weight:800}
+.key .nm,.stairs .nm,.must .nm,[aria-pressed=true] .nm,.split .nm{background:var(--bg);border-radius:6px;padding:0 .3em}
+main .duo > :is(.pa,.pb,.pc,.pd,.pe),main .pbox{background:color-mix(in srgb,var(--p) 11%,var(--bg));border:2px solid var(--p)}
+.duo > :is(.pa,.pb,.pc,.pd,.pe) > b,.pbox > b{color:var(--p)}
 .duo.three{grid-template-columns:repeat(3,minmax(0,1fr))}
-main .bub.pa,main .bub.pb,main .bub.pc{background:color-mix(in srgb,var(--p) 13%,var(--bg));color:var(--ink);border:2px solid var(--p);font-size:17px}
-.bub.pa b,.bub.pb b,.bub.pc b{color:var(--p)}
-.goals li:has(> span > b.pa:first-child)::before,.goals li:has(> span > b.pb:first-child)::before,.goals li:has(> span > b.pc:first-child)::before{background:var(--dot)}
-.goals li:has(> span > b.pa:first-child){--dot:light-dark(#1f5fbf,#8db8ff)}
-.goals li:has(> span > b.pb:first-child){--dot:light-dark(#a02c78,#f09bd0)}
-.goals li:has(> span > b.pc:first-child){--dot:light-dark(#0c7566,#62d5bf)}
+main .bub:is(.pa,.pb,.pc,.pd,.pe){background:color-mix(in srgb,var(--p) 13%,var(--bg));color:var(--ink);border:2px solid var(--p);font-size:17px}
+.bub:is(.pa,.pb,.pc,.pd,.pe) b{color:var(--p)}
+/* a list row that opens with a name takes that person's dot */
+.goals li:has(> span > b.pa:first-child)::before{background:light-dark(#1f5fbf,#8db8ff)}
+.goals li:has(> span > b.pb:first-child)::before{background:light-dark(#a02c78,#f09bd0)}
+.goals li:has(> span > b.pc:first-child)::before{background:light-dark(#0c7566,#62d5bf)}
+.goals li:has(> span > b.pd:first-child)::before{background:light-dark(#9a4a00,#f0ad6c)}
 .pbox{border-radius:16px;padding:16px 18px;margin-top:14px}.pbox p{margin:0}
 
 /* steps: solid colour, each one longer than the one before */
@@ -580,3 +586,43 @@ main .khint{font-size:16px;color:var(--slate);margin:12px 0 0}
 .cbar i{display:block;height:100%;background:var(--bad);border-radius:8px;transition:width .3s}
 .cbar em{font-style:normal;font-weight:800;font-size:20px}
 @media(max-width:640px){.cbar{grid-template-columns:minmax(0,1fr) 2.5em}.cbar b{grid-column:1/-1}}
+
+/* text in every box is justified, buttons with a sentence in them too */
+main .duo p,main .pbox p,main .week span,main .stairs span,main .key,main .must,main .blind,main .qs button,main .qs small,main .pick button,main .why{text-align:justify;text-justify:inter-word}
+
+/* the four views: the argument, then its weak side */
+.view{margin-top:10px}
+.view p,.blind.long p{margin:0 0 .7em}
+.view p:last-child,.blind.long p:last-child{margin:0}
+.blind.long p b{display:inline;color:inherit}
+.blind .bt{font-size:1.1em;margin-bottom:6px}
+
+/* the one warning a slide must not lose */
+.must{display:flex;gap:16px;align-items:center;margin-top:18px;padding:16px 20px;border-radius:16px;background:var(--ink);color:var(--bg);font-weight:700}
+.must i{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--yellow);color:var(--on-yellow);font-style:normal;font-size:26px;font-weight:800}
+.must b{display:block;font-size:1.1em}
+/* ways that do not work: what is said, and why it fails */
+.wrongs{display:grid;gap:10px;margin-top:16px}
+.wrongs > div{border-radius:14px;padding:12px 18px;background:color-mix(in srgb,var(--bad) 10%,var(--bg));border:2px solid var(--bad)}
+.wrongs b.w{display:block;color:var(--bad);font-size:1.05em}
+.wrongs p{margin:2px 0 0}
+/* two numbers that move apart: the reported metric and what the company wanted */
+.gap{display:grid;gap:8px;margin-top:14px}
+.gap div{display:grid;grid-template-columns:2em minmax(0,1fr);gap:10px;align-items:baseline;padding:10px 16px;border-radius:12px;border:2px solid var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--bg))}
+.gap div.dn{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--bg))}
+.gap i{font-style:normal;font-weight:800;font-size:1.3em;line-height:1;color:var(--ok)}
+.gap .dn i{color:var(--bad)}
+.gap p{margin:0}
+
+/* touch: horizontal drags turn the page, vertical ones scroll */
+body.present main{touch-action:pan-y pinch-zoom;overflow-x:clip}
+html:has(body.present){overscroll-behavior-x:none}
+.thint{display:none}
+@media(hover:none) and (pointer:coarse){body.present .thint{display:block;margin-top:18px;padding:10px 14px;border-radius:12px;background:var(--panel2);font-size:16px;text-align:start}}
+/* the views are the longest boxes in a case: slightly tighter text, so most of one fits a laptop screen */
+@media(min-width:761px){
+  .view p,.blind.long p{font-size:16.5px;line-height:1.72;margin-bottom:.5em}
+  body.present #lens .ptabs{margin-bottom:8px}body.present #lens .ptabs button{min-height:36px;padding:3px 11px}
+  body.present #lens .big{font-size:1.25em}body.present #lens button.blind{margin-top:10px;padding:8px 16px;font-size:16px;line-height:1.7}
+  .pick button{font-size:16px;line-height:1.7;padding:8px 14px}
+}

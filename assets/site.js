@@ -3,8 +3,11 @@
 window.COURSE = (function () {
   const chapters = [
     { t: "آدم‌ها و اختیار", d: "سپردن کار، اعتماد، و رفتار با نیروهای توانا.", lessons: [
-      { id: "01", t: "کمک می‌کند یا خفه می‌کند؟", d: "مدیرعامل می‌خواهد مدیر تازه را راه بیندازد؛ مدیر تازه آن را بی‌اعتمادی می‌بیند.", next: "سپردن کار به ایجنت هوش مصنوعی", src: "«مدیر مداخله‌جو»، گزیده مدیریت ۴۲", file: "cases/01-micromanager.html", min: 25 },
+      { id: "01", t: "کمک می‌کند یا خفه می‌کند؟", d: "مدیرعامل می‌خواهد به مدیر تازه‌اش کمک کند؛ مدیر تازه همین کمک را بی‌اعتمادی می‌بیند.", next: "سپردن کار به ایجنت هوش مصنوعی", src: "«مدیر مداخله‌جو»، گزیده مدیریت ۴۲", file: "cases/01-micromanager.html", min: 25 },
       { id: "02", t: "ستاره‌ای که همه را می‌رنجاند", d: "بهترین فروشنده نتیجه می‌آورد، ولی رفتارش همکاران را فراری می‌دهد.", next: "ارزش فردی وقتی هوش مصنوعی خروجی یک نفر را چند برابر می‌کند", src: "«لایق، اما بدعنق»، گزیده مدیریت ۱۳", file: "cases/02-star.html", min: 25 }
+    ]},
+    { t: "سنجش و پاداش", d: "عددی که برایش پاداش می‌دهیم، و کاری که آدم‌ها برای آن عدد می‌کنند.", lessons: [
+      { id: "03", t: "همهٔ چراغ‌ها سبز است", d: "هزینه‌ها کم شده و شاخص‌ها عالی است، ولی مشتری ناراضی است و محصول تازه به بازار نرسیده.", next: "سنجش خودکار کار آدم‌ها با هوش مصنوعی", src: "«ناب‌ترین شیوه‌های انگیزش»، گزیده مدیریت ۲۶", file: "cases/03-green-lights.html", min: 25 }
     ]}
   ];
   const all = chapters.flatMap((c, ci) => c.lessons.map(l => ({ ...l, ci })));
@@ -30,6 +33,36 @@ window.COURSE = (function () {
     b.append(ico("mic", '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>'),
       ico("go", '<path d="M12 19V5M6 11l6-6 6 6"/>'));
   });
+}
+
+// Every name in the story wears its own colour. <body data-people="نام:pa نام:pb"> names them once; text that
+// the boxes draw later is coloured too. Copyable text and links are left alone.
+{
+  const main = document.querySelector("main"), who = {};
+  (document.body.dataset.people || "").split(/\s+/).filter(Boolean).forEach(x => { const [n, c] = x.split(":"); who[n] = c; });
+  const names = Object.keys(who);
+  if (main && names.length) {
+    const re = new RegExp(`(?<![\\p{L}\\p{M}\\u200c])(?:${names.join("|")})(?![\\p{L}\\p{M}\\u200c])`, "gu");
+    const skip = "pre,textarea,script,style,a,.nm,b.pa,b.pb,b.pc,b.pd,b.pe";
+    const paint = root => {
+      if (root.nodeType === 1 && root.closest(skip)) return;
+      const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), hit = [];
+      for (let t = root.nodeType === 3 ? root : w.nextNode(); t; t = root.nodeType === 3 ? null : w.nextNode()) {
+        if (t.parentElement && !t.parentElement.closest(skip) && t.data.search(re) >= 0) hit.push(t); // search and matchAll never share lastIndex
+      }
+      hit.forEach(t => {
+        const f = document.createDocumentFragment(); let at = 0;
+        for (const m of t.data.matchAll(re)) {
+          const s = document.createElement("span");
+          s.className = "nm " + who[m[0]]; s.textContent = m[0];
+          f.append(t.data.slice(at, m.index), s); at = m.index + m[0].length;
+        }
+        f.append(t.data.slice(at)); t.replaceWith(f);
+      });
+    };
+    paint(main);
+    new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(n => { if (n.isConnected && (n.nodeType === 1 || n.nodeType === 3)) paint(n); }))).observe(main, { childList: true, subtree: true });
+  }
 }
 
 // Shared lesson behaviour: section nav, presentation mode, quiz, done-marker, prev/next.
@@ -201,6 +234,49 @@ window.COURSE = (function () {
       if (slides[cur].querySelector(NX + ",.ptabs")) { rewind(-d); pin(); label(); }
     }
   };
+  // Touch: the page follows the finger. As in a Persian book, dragging to the right brings the next page.
+  {
+    const main = document.querySelector("main"), calm = matchMedia("(prefers-reduced-motion:reduce)");
+    let t0 = null, dx = 0, live = false;
+    const page = () => slides[cur].querySelector(".wrap");
+    const back = () => { const w = page(); w.style.transform = w.style.opacity = ""; };
+    const zoomed = () => window.visualViewport && visualViewport.scale > 1.05;
+    main.addEventListener("touchstart", e => {
+      if (live) back();
+      t0 = null; live = false; dx = 0;
+      if (!body.classList.contains("present") || e.touches.length !== 1 || zoomed() || e.target.closest("input,textarea,select")) return;
+      if (!wide() && !side.hidden) return;
+      const t = e.touches[0];
+      // the edges of the screen belong to the phone's own back gesture
+      if (t.clientX < 20 || t.clientX > innerWidth - 20) return;
+      t0 = { x: t.clientX, y: t.clientY, at: Date.now() };
+    }, { passive: true });
+    main.addEventListener("touchmove", e => {
+      if (!t0) return;
+      if (e.touches.length !== 1) { t0 = null; if (live) back(); live = false; return; }
+      const x = e.touches[0].clientX - t0.x, y = e.touches[0].clientY - t0.y;
+      if (!live) {
+        if (Math.abs(y) > 12 && Math.abs(y) >= Math.abs(x)) { t0 = null; return; }
+        if (Math.abs(x) < 12 || Math.abs(x) < Math.abs(y) * 1.3) return;
+        live = true;
+      }
+      dx = x;
+      if (!calm.matches) { const w = page(); w.style.transform = `translateX(${dx * 0.6}px)`; w.style.opacity = Math.max(0.35, 1 - Math.abs(dx) / 500); }
+    }, { passive: true });
+    const end = e => {
+      const go = live && e.type === "touchend" && (Math.abs(dx) > 70 || (Math.abs(dx) > 35 && Date.now() - t0.at < 260));
+      if (live) back();
+      t0 = null; live = false;
+      if (!go) return;
+      const d = dx > 0 ? 1 : -1;
+      step(d);
+      if (!calm.matches) page().animate([{ transform: `translateX(${-d * 50}px)`, opacity: 0.3 }, { transform: "none", opacity: 1 }], { duration: 180, easing: "ease-out" });
+    };
+    main.addEventListener("touchend", end); main.addEventListener("touchcancel", end);
+    const tip = document.createElement("p");
+    tip.className = "thint"; tip.textContent = "برای رفتن به صفحهٔ بعد، صفحه را با انگشت به راست بکشید. برای برگشتن، به چپ بکشید.";
+    slides[0].querySelector(".wrap").append(tip);
+  }
   // Presenting is the default. Leaving it is remembered as the reader's choice, until they turn it on again.
   const enter = () => { S.set(MODE, "present"); const k = nearest(); body.classList.add("present"); show(k); };
   const leave = () => {
@@ -318,17 +394,24 @@ window.KIT = (function () {
     draw();
   };
 
-  // four views; what a view misses stays behind a question mark, and the bar's next button opens it first
+  // Four views, two pages each: first the view at its most convincing, then what it does not see.
+  // L = [{ t: who, say: the answer in one line, why: [[label, text]…], miss: [[label, text]…] }]
   const lens = (el, L, ready, back) => {
     let skip = false;
-    const open = new Set();
-    const draw = k => {
-      const x = L[k];
-      el.innerHTML = `<div class="ptabs">${L.map((y, i) => `<button type="button" aria-pressed="${i === k}">${y[0]}</button>`).join("")}</div>${k ? '<button type="button" data-pv style="display:none"></button>' : ""}<p class="big">${x[1]}</p><p style="margin-bottom:0">${x[2]}</p>${open.has(k) ? `<div class="blind" role="status"><b>این نگاه چه چیزی را نمی‌بیند؟</b>${x[3]}</div>` : `<button class="blind" type="button" data-nx><i>؟</i><span><b>این نگاه چه چیزی را نمی‌بیند؟</b>اول خودتان حدس بزنید، بعد اینجا را بزنید.</span></button>`}`;
-      el.querySelectorAll(".ptabs button").forEach((b, i) => b.onclick = () => draw(i));
-      const n = el.querySelector("[data-nx]"), p = el.querySelector("[data-pv]");
-      if (n) n.onclick = () => { open.add(k); draw(k); };
-      if (p) p.onclick = () => draw(k - 1);
+    const n = L.length * 2;
+    const rows = a => a.map(r => `<p><b>${r[0]}</b> ${r[1]}</p>`).join("");
+    const draw = p => {
+      const k = p >> 1, x = L[k], down = p % 2, end = p === n - 1, had = inside(el);
+      el.innerHTML = `<div class="ptabs">${L.map((y, i) => `<button type="button" aria-pressed="${i === k}">${y.t}</button>`).join("")}</div>
+        <p class="big">${x.say}</p>
+        ${down ? `<div class="blind long" role="status"><b class="bt">این نگاه چه چیزی را نمی‌بیند؟</b>${rows(x.miss)}</div>` : `<div class="view">${rows(x.why)}</div><button class="blind" type="button" data-nx><i>؟</i><span><b>این نگاه چه چیزی را نمی‌بیند؟</b>اول خودتان حدس بزنید، بعد اینجا را بزنید.</span></button>`}
+        ${down ? `<div class="pnav"><button class="btn" type="button" data-pv>برگشت به استدلال</button>${end ? "" : '<button class="btn y" type="button" data-nx>نگاه بعدی</button>'}</div>` : p ? '<button type="button" data-pv style="display:none"></button>' : ""}${end ? '<button type="button" data-nx style="display:none">از اول</button>' : ""}`;
+      el.querySelectorAll(".ptabs button").forEach((b, i) => b.onclick = () => { draw(i * 2); el.querySelectorAll(".ptabs button")[i].focus({ preventScroll: true }); });
+      const nx = el.querySelector("[data-nx]"), pv = el.querySelector("[data-pv]");
+      if (nx && !end) nx.onclick = () => draw(p + 1);
+      if (pv) pv.onclick = () => draw(p - 1);
+      if (had) el.querySelector(`.ptabs [aria-pressed=true]`).focus({ preventScroll: true });
+      if (document.body.classList.contains("present")) window.scrollTo(0, 0);
     };
     const start = () => {
       if (ready() || skip) return draw(0);
@@ -369,6 +452,21 @@ window.KIT = (function () {
     draw();
   };
 
+  // a decision and its reason. o = { D: [[title, text]…], st, pk, wk, ph, first: key of the earlier choice, changed }
+  const choose = (el, o) => {
+    const { D, st, pk, wk } = o;
+    el.innerHTML = `<div class="pick">${D.map((d, i) => `<button type="button" data-d="${i}" data-k="${i + 1}">${kn(i + 1)}<b>${d[0]}</b><br>${d[1]}</button>`).join("")}</div>
+      <label style="display:block;font-weight:700;margin:14px 0 6px" for="${wk}">${o.ph}</label><textarea id="${wk}" style="min-height:64px">${esc(st[wk])}</textarea>${hint("انتخاب با کلیدهای عددی؛ نوشتن با Enter و بازگشت با Esc.")}<p data-x style="margin:8px 0 0" aria-live="polite"></p>`;
+    const paint = () => {
+      el.querySelectorAll("[data-d]").forEach(b => b.setAttribute("aria-pressed", st[pk] === +b.dataset.d));
+      const was = o.first && st[o.first];
+      if (o.first) el.querySelector("[data-x]").textContent = was == null ? "" : `بار اول گفته بودید: «${D[was][0]}».` + (st[pk] == null ? "" : was === st[pk] ? " نظرتان همان است." : " نظرتان عوض شده است.");
+    };
+    el.querySelectorAll("[data-d]").forEach(b => b.addEventListener("click", () => { st[pk] = +b.dataset.d; paint(); o.changed(true); }));
+    el.querySelector("textarea").addEventListener("input", e => { st[wk] = e.target.value; o.changed(false); });
+    paint();
+  };
+
   // labelled text boxes bound to an array in the reader's saved state
   const fields = (el, names, arr, changed) => {
     const id = el.id + "-f";
@@ -383,7 +481,7 @@ window.KIT = (function () {
     b.textContent = ok ? "کپی شد" : "کپی نشد؛ متن را دستی انتخاب کنید"; setTimeout(() => b.innerHTML = t0, 1800);
   }); });
 
-  return { esc, kn, hint, tabs, ask, lens, sorter, fields };
+  return { esc, kn, hint, tabs, ask, lens, sorter, choose, fields };
 })();
 
 // Slide notes: write a note on the slide in view, then copy every note as one text to hand to Claude.
