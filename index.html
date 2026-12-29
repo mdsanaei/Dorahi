@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دوراهی: خودآموز موردکاوی برای مدیران</title>
+<meta name="description" content="خودآموز فارسی و رایگان مدیریت با موردکاوی: اول خودتان تصمیم بگیرید، بعد نگاه‌های دیگر را ببینید.">
+<link rel="stylesheet" href="assets/site.css?v=14051008a">
+<script src="assets/look.js?v=14051008a"></script>
+<style>
+.hero{padding-block:clamp(32px,5vw,64px)}
+.hero h1{margin-top:14px;max-width:18em}
+.turns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:28px}
+.turns div{background:var(--panel);border-radius:18px;padding:18px 20px}
+.turns b{display:block;font-size:18px}
+.turns small{color:var(--slate);font-size:14.5px;line-height:1.8;display:block}
+.turns div:nth-child(2){background:var(--yellow);color:var(--on-yellow)}
+.turns div:nth-child(2) small{color:inherit}
+.ch{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:clamp(16px,3vw,40px);padding-block:28px;border-top:1px solid var(--line)}
+.ch h2{font-size:clamp(22px,2.6vw,28px);margin:0 0 .35em}
+.ch p{color:var(--slate);font-size:15px;margin:0}
+.ls{display:grid;gap:10px}
+.l{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 16px;border-radius:14px;background:var(--panel);text-decoration:none;color:inherit;border:1px solid transparent}
+.l .n{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;background:var(--bg)}
+.l b{display:block;font-size:16.5px}
+.l small{display:block;color:var(--slate);font-size:14px;line-height:1.7}
+.l.ready{background:var(--bg);border-color:var(--line)}
+.l.ready:hover{border-color:var(--ink)}
+.l.ready .n{background:var(--yellow);color:var(--on-yellow)}
+.l.done .n{background:var(--ok);color:var(--bg)}
+@media(max-width:760px){.turns,.ch{grid-template-columns:minmax(0,1fr)}.l{grid-template-columns:44px minmax(0,1fr)}.l .pill{grid-column:2;justify-self:start}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><i>د</i>دوراهی</a><span class="sp"></span>
+</div></header>
+<main>
+  <section class="wrap hero">
+    <span class="pill">خودآموز موردکاوی برای مدیران، هر مورد حدود ۲۵ دقیقه</span>
+    <h1>اول تصمیم بگیرید، بعد نظر دیگران را ببینید</h1>
+    <p class="lead">هر مورد یک دوراهی آشنای مدیریت است که جواب آماده ندارد. به‌تنهایی کامل می‌شود؛ گفت‌وگوی گروهی اختیاری است.</p>
+    <div class="turns">
+      <div><b>۱. داستان را بخوانید</b><small>ماجرا را کامل و از دو نگاه بخوانید و نظر خودتان را ثبت کنید.</small></div>
+      <div><b>۲. نظرتان را بسنجید</b><small>چهار نگاه متفاوت را ببینید، و آنچه هر کدام نمی‌بیند.</small></div>
+      <div><b>۳. به کار ببرید</b><small>نظرتان را بازنگری کنید و یک ابزار و یک اقدام برای همین هفته بردارید.</small></div>
+    </div>
+  </section>
+  <section class="wrap" id="toc" style="padding-bottom:64px"></section>
+</main>
+<script src="assets/site.js?v=14051008a"></script>
+<script>
+{
+  const C = window.COURSE, fa = C.fa;
+  document.getElementById("toc").innerHTML = C.chapters.map(c => `<div class="ch"><div><h2>${c.t}</h2><p>${c.d}</p></div><div class="ls">${c.lessons.map(l => {
+    const tag = l.file ? "a" : "div", done = C.isDone(l.id);
+    return `<${tag} class="l${l.file ? " ready" : ""}${done ? " done" : ""}"${l.file ? ` href="${l.file}"` : ""}><span class="n">${done ? "✓" : fa(+l.id)}</span><span><b>${l.t}</b><small>${l.d}</small><small>چالش فردا: ${l.next} · منبع: ${l.src}</small></span><span class="pill${l.file ? " y" : ""}">${l.file ? "آماده" : "در نوبت"}</span></${tag}>`;
+  }).join("")}</div></div>`).join("") + `<p class="muted" style="border-top:1px solid var(--line);padding-top:24px;margin:0">موردهای تازه به‌تدریج اضافه می‌شود.</p>`;
+}
+</script>
+</body>
+</html>
