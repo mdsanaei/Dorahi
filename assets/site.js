@@ -52,7 +52,7 @@ window.COURSE = (function () {
   // Done marker
   const db = document.getElementById("doneBtn");
   const paintDone = () => { if (!db) return; const d = C.isDone(id);
-    db.textContent = d ? "✓ این مورد را خوانده‌اید (برداشتن علامت)" : "این مورد را خواندم";
+    db.innerHTML = (db.dataset.k ? `<i class="kn" aria-hidden="true">${fa(db.dataset.k)}</i>` : "") + (d ? "✓ این مورد را خوانده‌اید (برداشتن علامت)" : "این مورد را خواندم");
     db.classList.toggle("y", !d); };
   if (db) { db.addEventListener("click", () => { C.setDone(id, !C.isDone(id)); paintDone(); }); paintDone(); }
 
@@ -375,11 +375,11 @@ window.KIT = (function () {
     names.forEach((_, i) => $(id + i).addEventListener("input", e => { arr[i] = e.target.value; changed(); }));
   };
 
-  document.querySelectorAll("[data-copy]").forEach(b => { const t0 = b.textContent; b.addEventListener("click", async () => {
+  document.querySelectorAll("[data-copy]").forEach(b => { const t0 = b.innerHTML; b.addEventListener("click", async () => {
     const t = $(b.dataset.copy).textContent; let ok = true;
     try { await navigator.clipboard.writeText(t); }
     catch (e) { const a = document.createElement("textarea"); a.value = t; document.body.append(a); a.select(); ok = document.execCommand("copy"); a.remove(); }
-    b.textContent = ok ? "کپی شد" : "کپی نشد؛ متن را دستی انتخاب کنید"; setTimeout(() => b.textContent = t0, 1800);
+    b.textContent = ok ? "کپی شد" : "کپی نشد؛ متن را دستی انتخاب کنید"; setTimeout(() => b.innerHTML = t0, 1800);
   }); });
 
   return { esc, kn, hint, tabs, ask, lens, sorter, fields };

@@ -563,6 +563,20 @@ main .khint{font-size:16px;color:var(--slate);margin:12px 0 0}
 .sort .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .sort .opts button,.pick button{font-size:16px;text-align:start;min-height:50px}
 @media(max-width:640px){.sort .opts{grid-template-columns:minmax(0,1fr)}}
-.pick{display:grid;gap:8px}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:640px){.pick{grid-template-columns:minmax(0,1fr)}}
 .pick button{padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font:inherit;font-size:17px;color:inherit;cursor:pointer}
 .pick button[aria-pressed=true]{border:2px solid var(--ink);background:color-mix(in srgb,var(--yellow) 28%,var(--bg))}
+/* share of a whole, and cost bars */
+.split{display:flex;gap:4px;margin-top:14px}
+.split div{padding:14px 16px;border-radius:14px;background:var(--panel2);font-weight:700}
+.split div.pb{background:var(--p);color:var(--bg)}
+.split b{display:block}
+.opts.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.opts.four button{font-size:16px}
+@media(max-width:640px){.opts.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cbar{display:grid;grid-template-columns:9em minmax(0,1fr) 2.5em;gap:12px;align-items:center;margin-top:8px}
+.cbar span{height:26px;border-radius:8px;background:var(--panel2);overflow:hidden}
+.cbar i{display:block;height:100%;background:var(--bad);border-radius:8px;transition:width .3s}
+.cbar em{font-style:normal;font-weight:800;font-size:20px}
+@media(max-width:640px){.cbar{grid-template-columns:minmax(0,1fr) 2.5em}.cbar b{grid-column:1/-1}}
