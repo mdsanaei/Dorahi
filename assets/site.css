@@ -626,3 +626,11 @@ html:has(body.present){overscroll-behavior-x:none}
   body.present #lens .big{font-size:1.25em}body.present #lens button.blind{margin-top:10px;padding:8px 16px;font-size:16px;line-height:1.7}
   .pick button{font-size:16px;line-height:1.7;padding:8px 14px}
 }
+
+/* read-aloud button under a page title */
+.say{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:10px 0 14px;font-size:14px;color:var(--slate)}
+.say[hidden]{display:none}
+.say button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.say button:hover{background:var(--panel2)}
+.say button i{font-style:normal;font-size:11px;min-width:14px;text-align:center}
+.say small{font-size:13px}
