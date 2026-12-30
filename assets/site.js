@@ -8,6 +8,9 @@ window.COURSE = (function () {
     ]},
     { t: "سنجش و پاداش", d: "عددی که برایش پاداش می‌دهیم، و کاری که آدم‌ها برای آن عدد می‌کنند.", lessons: [
       { id: "03", t: "همهٔ چراغ‌ها سبز است", d: "هزینه‌ها کم شده و شاخص‌ها عالی است، ولی مشتری ناراضی است و محصول تازه به بازار نرسیده.", next: "سنجش خودکار کار آدم‌ها با هوش مصنوعی", src: "«ناب‌ترین شیوه‌های انگیزش»، گزیده مدیریت ۲۶", file: "cases/03-green-lights.html", min: 25 }
+    ]},
+    { t: "تغییر", d: "بردن آدم‌ها از راه قدیم به راه تازه، بی‌آنکه جا بمانند.", lessons: [
+      { id: "04", t: "همه گفتند چشم، ولی کاری پیش نرفت", d: "مدیرعامل تازه چند تغییر بزرگ را با هم شروع کرده است. کسی مخالفت نمی‌کند، ولی کارها هم جلو نمی‌رود.", next: "آوردن هوش مصنوعی به کار روزانهٔ تیم", src: "«استقبال از گسترش شرکت…»، گزیده مدیریت ۲۴", file: "cases/04-everyone-said-yes.html", min: 25 }
     ]}
   ];
   const all = chapters.flatMap((c, ci) => c.lessons.map(l => ({ ...l, ci })));
@@ -35,15 +38,16 @@ window.COURSE = (function () {
   });
 }
 
-// Every name in the story wears its own colour. <body data-people="نام:pa نام:pb"> names them once; text that
-// the boxes draw later is coloured too. Copyable text and links are left alone.
+// Every name in the story wears its own colour, and its job in brackets the first time it comes up on a slide.
+// <body data-people="نام:pa:مدیر_فروش نام:pb"> names them once (_ is a space, the job is optional); text that
+// the boxes draw later is handled too. Copyable text and links are left alone.
 {
-  const main = document.querySelector("main"), who = {};
-  (document.body.dataset.people || "").split(/\s+/).filter(Boolean).forEach(x => { const [n, c] = x.split(":"); who[n] = c; });
+  const main = document.querySelector("main"), who = {}, job = {};
+  (document.body.dataset.people || "").split(/\s+/).filter(Boolean).forEach(x => { const [n, c, j] = x.split(":"); who[n] = c; if (j) job[n] = j.replace(/_/g, " "); });
   const names = Object.keys(who);
   if (main && names.length) {
     const re = new RegExp(`(?<![\\p{L}\\p{M}\\u200c])(?:${names.join("|")})(?![\\p{L}\\p{M}\\u200c])`, "gu");
-    const skip = "pre,textarea,script,style,a,.nm,b.pa,b.pb,b.pc,b.pd,b.pe";
+    const skip = "pre,textarea,script,style,a,.role,.nm,b.pa,b.pb,b.pc,b.pd,b.pe";
     const paint = root => {
       if (root.nodeType === 1 && root.closest(skip)) return;
       const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), hit = [];
@@ -60,8 +64,37 @@ window.COURSE = (function () {
         f.append(t.data.slice(at)); t.replaceWith(f);
       });
     };
+    // The job goes after the first mention on the slide, a heading only if there is no other. Not inside someone's own
+    // words, and not on the slide whose text already introduces the person,
+    // nor on one marked data-nojob (where the job does not fit yet, or adds nothing).
+    const noJob = ".kick,.ptabs,.ends,.sides,.split,.w,.bub:not(b),.pbox p,pre,a";
+    const quoted = (el, block) => {
+      const r = document.createRange(); r.setStart(block, 0); r.setEndBefore(el);
+      const t = r.toString(); return t.lastIndexOf("«") > t.lastIndexOf("»") || (el.closest(".qs") && t.includes(":"));
+    };
+    const jobs = slide => "nojob" in slide.dataset || Object.keys(job).forEach(n => {
+      if (slide.querySelector(`.role[data-n="${n}"]`)) return;
+      const all = [...slide.querySelectorAll(".nm,b.pa,b.pb,b.pc,b.pd,b.pe")].filter(x => x.textContent === n)
+        .map(x => ({ x, b: x.closest("p,li,button,label,h1,h2,.bub,.key,.must,.week > div") || x.parentElement }));
+      if (all.some(o => o.b.textContent.includes(job[n]))) return;
+      const ok = all.filter(o => !(o.x.closest(".bub") ? !o.x.closest(".bub > b") : o.x.closest(noJob)) && !quoted(o.x, o.b));
+      const at = ok.find(o => !o.x.closest("h1,h2")) || ok[0];
+      if (!at) return;
+      const s = document.createElement("span");
+      s.className = "role"; s.dataset.n = n; s.textContent = ` (${job[n]})`;
+      at.x.after(s);
+    });
     paint(main);
-    new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(n => { if (n.isConnected && (n.nodeType === 1 || n.nodeType === 3)) paint(n); }))).observe(main, { childList: true, subtree: true });
+    main.querySelectorAll(".slide").forEach(jobs);
+    new MutationObserver(l => {
+      const dirty = new Set();
+      l.forEach(m => m.addedNodes.forEach(n => {
+        if (!n.isConnected || (n.nodeType !== 1 && n.nodeType !== 3)) return;
+        paint(n);
+        const s = m.target.closest(".slide"); if (s) dirty.add(s);
+      }));
+      dirty.forEach(jobs);
+    }).observe(main, { childList: true, subtree: true });
   }
 }
 
@@ -427,7 +460,7 @@ window.KIT = (function () {
     return start;
   };
 
-  // practice: items = [text, index of our choice, reason]. Next and previous move between items, answered or not.
+  // practice: items = [text, index of our choice, reason, better version (optional; o.fix is its label)]. Next and previous move between items, answered or not.
   const sorter = (el, o) => {
     const n = o.items.length;
     let k = 0, got = [];
@@ -446,7 +479,7 @@ window.KIT = (function () {
       const x = o.items[k], c = got[k], did = c != null;
       el.innerHTML = `<div class="dh"><b>${o.unit} ${fa(k + 1)} از ${fa(n)}</b>${pips()}</div><p class="item">${x[0]}</p>
         <div class="opts">${o.opts.map((t, i) => `<button type="button" data-o="${i}" data-k="${i + 1}"${did ? " disabled" : ""} class="${!did ? "" : i === x[1] ? "best" : i === c ? "miss" : ""}">${kn(i + 1)}${t}</button>`).join("")}</div>
-        <div class="why" tabindex="-1" aria-live="polite"${did ? "" : " hidden"}>${did ? `<b>${c === x[1] ? "ما هم همین را انتخاب کردیم." : "انتخاب ما گزینهٔ سبز بود."}</b>${x[2]}` : ""}</div>
+        <div class="why" tabindex="-1" aria-live="polite"${did ? "" : " hidden"}>${did ? `<b>${c === x[1] ? "ما هم همین را انتخاب کردیم." : "انتخاب ما گزینهٔ سبز بود."}</b>${x[2]}${x[3] ? `<div class="fix"><b>${o.fix}</b>${x[3]}</div>` : ""}` : ""}</div>
         ${hint("با کلیدهای عددی انتخاب کنید و با کلیدهای چپ و راست جلو و عقب بروید.")}
         <div class="pnav"><button class="btn" type="button" data-pv${k ? "" : " disabled"}>قبلی</button><button class="btn y" type="button" data-nx>${k + 1 < n ? `${o.unit} بعدی` : "نتیجه"}</button></div>`;
       el.querySelectorAll("[data-o]").forEach(b => b.onclick = () => { got[k] = +b.dataset.o; draw(); el.querySelector(".why").focus({ preventScroll: true }); });
@@ -456,14 +489,16 @@ window.KIT = (function () {
     draw();
   };
 
-  // a decision and its reason. o = { D: [[title, text]…], st, pk, wk, ph, first: key of the earlier choice, changed }
+  // a decision and its reason. The second time (o.first is set), D's third text says how to soften that choice's flaw.
+  // o = { D: [[title, text, flaw and remedy]…], st, pk, wk, ph, first: key of the earlier choice, changed }
   const choose = (el, o) => {
     const { D, st, pk, wk } = o;
     el.innerHTML = `<div class="pick">${D.map((d, i) => `<button type="button" data-d="${i}" data-k="${i + 1}">${kn(i + 1)}<b>${d[0]}</b><br>${d[1]}</button>`).join("")}</div>
-      <label style="display:block;font-weight:700;margin:14px 0 6px" for="${wk}">${o.ph}</label><textarea id="${wk}" style="min-height:64px">${esc(st[wk])}</textarea>${hint("انتخاب با کلیدهای عددی؛ نوشتن با Enter و بازگشت با Esc.")}<p data-x style="margin:8px 0 0" aria-live="polite"></p>`;
+      <label style="display:block;font-weight:700;margin:14px 0 6px" for="${wk}">${o.ph}</label><textarea id="${wk}" style="min-height:64px">${esc(st[wk])}</textarea>${hint("انتخاب با کلیدهای عددی؛ نوشتن با Enter و بازگشت با Esc.")}<div class="why" data-tip hidden></div><p data-x style="margin:8px 0 0" aria-live="polite"></p>`;
     const paint = () => {
       el.querySelectorAll("[data-d]").forEach(b => b.setAttribute("aria-pressed", st[pk] === +b.dataset.d));
-      const was = o.first && st[o.first];
+      const was = o.first && st[o.first], tip = o.first && st[pk] != null && D[st[pk]][2], box = el.querySelector("[data-tip]");
+      box.hidden = !tip; box.innerHTML = tip ? `<b>ایراد این تصمیم را چطور کم کنیم؟</b>${tip}` : "";
       if (o.first) el.querySelector("[data-x]").textContent = was == null ? "" : `بار اول گفته بودید: «${D[was][0]}».` + (st[pk] == null ? "" : was === st[pk] ? " نظرتان همان است." : " نظرتان عوض شده است.");
     };
     el.querySelectorAll("[data-d]").forEach(b => b.addEventListener("click", () => { st[pk] = +b.dataset.d; paint(); o.changed(true); }));
@@ -498,7 +533,7 @@ window.KIT = (function () {
   const slides = [...document.querySelectorAll(".slide")];
   const lessonName = id => { const l = C.all.find(x => x.id === id); return l ? `مورد ${fa(+id)}: ${l.t}` : "صفحه‌ی اصلی"; };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const titleOf = s => ((s.querySelector("h1,h2") || {}).textContent || s.dataset.nav || s.id).trim().replace(/\s+/g, " ");
+  const titleOf = s => ([...(s.querySelector("h1,h2") || { childNodes: [] }).childNodes].filter(x => x.className !== "role").map(x => x.textContent).join("") || s.dataset.nav || s.id).trim().replace(/\s+/g, " ");
   const pad = n => String(n).padStart(2, "0");
   const stamp = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
   const inFrame = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
@@ -532,7 +567,7 @@ window.KIT = (function () {
   btn.className = "nbtn"; btn.type = "button"; btn.id = "nBtn";
   btn.setAttribute("aria-expanded", "false"); btn.setAttribute("aria-controls", "nPan");
   btn.title = "یادداشت روی همین اسلاید (کلید N)";
-  btn.innerHTML = 'یادداشت <b id="nCnt"></b>';
+  btn.innerHTML = 'یادداشت <kbd aria-hidden="true">N</kbd><b id="nCnt"></b>';
   const pan = document.createElement("div");
   pan.className = "npan"; pan.id = "nPan"; pan.hidden = true;
   pan.setAttribute("role", "dialog"); pan.setAttribute("aria-label", "یادداشت‌ها");
@@ -687,7 +722,7 @@ window.KIT = (function () {
   window.addEventListener("keydown", e => {
     if (e.key === "Escape" && !pan.hidden) { e.stopPropagation(); e.preventDefault(); if (editing()) { endEdit(false); return; } open(false); btn.focus(); return; }
     if (e.target.closest("input,textarea,select,[contenteditable]")) return;
-    if ((e.key === "n" || e.key === "N" || e.key === "د") && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); open(pan.hidden); }
+    if ((e.code === "KeyN" || e.key === "n" || e.key === "N" || e.key === "د") && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); open(pan.hidden); }
   }, true);
   document.addEventListener("slidechange", () => {
     if (pan.hidden || $("nText").value.trim() || editing()) return;

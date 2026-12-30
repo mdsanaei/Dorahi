@@ -337,6 +337,8 @@ main [dir=ltr],main .ltr,main .ltr *{text-align:left}
 .nbtn{position:fixed;bottom:16px;inset-inline-end:16px;z-index:40;display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border-radius:99px;border:0;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 10px 30px -12px rgba(0,0,0,.45)}
 .nbtn b{min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--yellow);color:var(--on-yellow);display:inline-grid;place-items:center;font-size:13px}
 .nbtn b:empty{display:none}
+.nbtn kbd{font:700 14px/1 Manrope,sans-serif;min-width:24px;height:24px;display:inline-grid;place-items:center;border:1px solid currentColor;border-radius:6px;opacity:.8}
+@media(hover:none){.nbtn kbd{display:none}}
 .nbtn.saved{background:var(--ok);transition:background .2s}
 .nbtn.saved::after{content:"ثبت شد";font-size:13px}
 body.present .nbtn{bottom:84px}
@@ -526,6 +528,9 @@ button.blind i{font-style:normal;font-size:30px;font-weight:800;line-height:1;co
 b.pa,b.pb,b.pc,b.pd,b.pe{color:var(--p)}
 /* a name inside running text, coloured by site.js; on a filled background it sits on a small plate of its own */
 .nm{color:var(--p);font-weight:800}
+/* the job in brackets after a name */
+.role{font-weight:400;font-size:.88em;color:var(--slate)}
+:is(.key,.stairs) .role{color:inherit}
 .key .nm,.stairs .nm,.split .nm{background:var(--bg);border-radius:6px;padding:0 .3em}
 main .duo > :is(.pa,.pb,.pc,.pd,.pe),main .pbox{background:color-mix(in srgb,var(--p) 11%,var(--bg));border:2px solid var(--p)}
 .duo > :is(.pa,.pb,.pc,.pd,.pe) > b,.pbox > b{color:var(--p)}
@@ -574,6 +579,8 @@ main .khint{font-size:16px;color:var(--slate);margin:12px 0 0}
 .pips i.same{background:var(--ok)}.pips i.diff{background:var(--bad)}
 .pips i.at{outline:2px solid var(--ink);outline-offset:1px}
 .why:focus{outline:none}
+.why .fix{margin-top:10px;padding-top:10px;border-top:1px dashed var(--slate)}
+.why .fix b{color:var(--ok)}
 .sort .item{font-size:1.2em;font-weight:800;margin:8px 0 0;text-align:start}
 .sort .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .sort .opts button,.pick button{font-size:16px;text-align:start;min-height:50px}
@@ -646,3 +653,18 @@ html:has(body.present){overscroll-behavior-x:none}
 .say small{font-size:13px}
 /* a figure in a small box: a line no taller than the box, in the font that draws it, and a nudge down (Persian figures sit high on their line) keep it in the middle */
 .stairs div > b,.must i,.steps div::before,.todo li::before,.cycle .c i,.nbtn b,.kn{font-family:"Vazirmatn",sans-serif;line-height:1;padding-top:.19em}
+
+/* the same boxes for exceptions, which are not mistakes */
+.wrongs.plain > div{background:var(--panel);border-color:var(--line)}
+.alt .wrongs.plain > div{background:var(--bg)}
+.wrongs.plain b.w{color:var(--ink)}
+/* hours asked of each person against the hours they have */
+.load{display:grid;gap:10px;margin-top:16px}
+.load div{display:grid;grid-template-columns:11em minmax(0,1fr) 9em;gap:12px;align-items:center}
+.load div > span{position:relative;height:28px;border-radius:8px;background:var(--panel2);overflow:hidden}
+.load i{display:block;height:100%;border-radius:8px;background:var(--ok);transition:width .3s}
+.load .over i{background:var(--bad)}
+.load div > span::after{content:"";position:absolute;inset-block:0;inset-inline-start:40%;border-inline-start:3px solid var(--ink)}
+.load em{font-style:normal;font-weight:700;font-size:16px}
+.load .over em{color:var(--bad)}
+@media(max-width:640px){.load div{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.load div > span{grid-column:1/-1;grid-row:2}}
