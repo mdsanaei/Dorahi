@@ -420,9 +420,9 @@ body.present .npan{bottom:140px;max-height:min(68vh,600px)}
 .side ol a.past{color:var(--ink)}
 .side ol a[aria-current]{background:var(--yellow);color:var(--on-yellow);font-weight:800}
 .side ol a em{flex:none;font-style:normal;font-size:12.5px;font-weight:700;white-space:nowrap}
-.side .all{display:block;margin:12px 10px 0;font-weight:700;font-size:14px}
+.side .all{display:flex;margin:0 0 16px;min-height:40px;font-size:14.5px}
 .sbtn[aria-expanded=true]{background:var(--panel2)}
-.sbtn svg{width:18px;height:18px;flex:none}
+.sbtn svg,.hbtn svg,.side .all svg{width:18px;height:18px;flex:none}
 @media(min-width:1100px){
   body.side-on > main,body.side-on > .foot{margin-inline-start:var(--side)}
 }
@@ -435,13 +435,16 @@ body.present .side{top:0;bottom:65px}
   .pbar .track,.pbar #pfs{display:none!important}
   .pbar .where{flex:1;max-width:none}
   .pbar .btn{padding:0 10px}
-  .pbar .sbtn span,.pbar #pexit span{display:none}
+  .pbar .sbtn span,.pbar .hbtn span,.pbar #pexit span{display:none}
   .pbar .btn{white-space:nowrap}
   body.present #pnext,body.present #pprev{min-width:72px}
   .pbar .cnt{min-width:0;font-size:13px}
 }
-@media(max-width:480px){.pbar .where{display:none}.pbar .cnt{flex:1}}
-@media(max-width:560px){.top .wrap{gap:8px;flex-wrap:nowrap}.top .brand{font-size:0;gap:0}.top .btn{padding:0 11px;font-size:14px;white-space:nowrap}}
+.pbar .btn{white-space:nowrap;flex:none}
+@media(max-width:1000px){.pbar .track,.pbar .sbtn span,.pbar #pexit span{display:none}.pbar .where{flex:1}}
+@media(max-width:480px){.pbar .where{display:none}.pbar .cnt{flex:1}body.present .pbar{gap:6px;padding-inline:10px}body.present #pnext,body.present #pprev{min-width:60px}}
+@media(max-width:400px){.top .sbtn span{display:none}}
+@media(max-width:560px){.top .wrap{gap:8px;flex-wrap:nowrap}.top .brand{font-size:0;gap:0}.top .btn{padding:0 11px;font-size:14px;white-space:nowrap}.top .hbtn span,.top .hbtn ~ .brand{display:none}}
 
 /* the box that explains the answer: the one thing on the slide to read */
 main .demo .why{background:color-mix(in srgb,var(--yellow) 20%,var(--bg));border:1px solid color-mix(in srgb,var(--yellow) 55%,var(--line));border-inline-start:6px solid var(--yellow);border-radius:14px;padding:14px 18px;font-size:16.5px;color:var(--ink)}

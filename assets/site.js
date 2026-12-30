@@ -121,13 +121,17 @@ window.COURSE = (function () {
   const secOf = k => { let r = 0; secs.forEach((x, m) => { if (x.from <= k) r = m; }); return r; };
   const side = document.createElement("aside");
   side.className = "side"; side.id = "side"; side.setAttribute("aria-label", "بخش‌های مورد");
-  side.innerHTML = `<div class="sh"><small>بخش ${fa(L.ci + 1)}: ${C.chapters[L.ci].t}</small><b>مورد ${fa(+id)}: ${L.t}</b></div>
-    <ol>${secs.map((x, m) => `<li><a href="#${x.id}" data-sec="${m}">${x.t}<em></em></a></li>`).join("")}</ol>
-    <a class="all" href="../index.html#toc">همه‌ی موردها</a>`;
+  const HOME = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 8.5 9 2.5l7 6M4 7.5V15.5h10V7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  side.innerHTML = `<a class="btn all" href="../index.html#toc">${HOME}صفحهٔ اصلی</a>
+    <div class="sh"><small>بخش ${fa(L.ci + 1)}: ${C.chapters[L.ci].t}</small><b>مورد ${fa(+id)}: ${L.t}</b></div>
+    <ol>${secs.map((x, m) => `<li><a href="#${x.id}" data-sec="${m}">${x.t}<em></em></a></li>`).join("")}</ol>`;
   document.body.append(side);
   const ICON = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14M2 9h14M2 14h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   const mkBtn = () => { const b = document.createElement("button"); b.type = "button"; b.className = "btn sbtn"; b.title = "بخش‌های مورد (کلید M)";
     b.setAttribute("aria-controls", "side"); b.innerHTML = ICON + "<span>بخش‌ها</span>"; b.addEventListener("click", () => openSide(side.hidden, true)); return b; };
+  // the way back to the front page: always in sight, in both modes
+  const mkHome = () => { const a = document.createElement("a"); a.className = "btn hbtn"; a.href = "../index.html#toc"; a.title = "بازگشت به صفحهٔ اصلی";
+    a.setAttribute("aria-label", "صفحهٔ اصلی"); a.innerHTML = HOME + "<span>صفحهٔ اصلی</span>"; return a; };
   const wide = () => innerWidth >= 1100;
   const openSide = (v, user) => {
     side.hidden = !v; body.classList.toggle("side-on", v);
@@ -137,10 +141,10 @@ window.COURSE = (function () {
   };
   const keepInView = () => { const a = side.querySelector("[aria-current]"); if (a) side.scrollTop = Math.max(0, a.offsetTop - side.clientHeight / 2); };
   const topBar = document.querySelector(".top .wrap");
-  if (topBar) topBar.prepend(mkBtn());
+  if (topBar) topBar.prepend(mkHome(), mkBtn());
   const where = document.createElement("div");
   where.className = "where";
-  if (pbar) pbar.prepend(mkBtn(), where);
+  if (pbar) pbar.prepend(mkHome(), mkBtn(), where);
   let marked = -1;
   const mark = k => {
     if (k === marked) return; marked = k;
