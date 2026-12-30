@@ -220,7 +220,7 @@ button{font:inherit;color:inherit}
 /* chat bubbles */
 .chat{display:grid;gap:10px;margin-top:8px}
 .bub{max-width:92%;padding:12px 16px;border-radius:16px;font-size:15.5px;line-height:1.75}
-.bub.u{justify-self:start;background:var(--ink);color:var(--bg);border-end-start-radius:4px}
+.bub.u{justify-self:start;background:color-mix(in srgb,var(--slate) 14%,var(--bg));border:2px solid var(--slate);border-end-start-radius:4px}
 .bub.a{justify-self:end;background:var(--bg);border:1px solid var(--line);border-end-end-radius:4px}
 .bub .fake{background:color-mix(in srgb,var(--bad) 18%,transparent);border-radius:4px;padding:0 3px}
 
@@ -526,7 +526,7 @@ button.blind i{font-style:normal;font-size:30px;font-weight:800;line-height:1;co
 b.pa,b.pb,b.pc,b.pd,b.pe{color:var(--p)}
 /* a name inside running text, coloured by site.js; on a filled background it sits on a small plate of its own */
 .nm{color:var(--p);font-weight:800}
-.key .nm,.stairs .nm,.must .nm,.split .nm{background:var(--bg);border-radius:6px;padding:0 .3em}
+.key .nm,.stairs .nm,.split .nm{background:var(--bg);border-radius:6px;padding:0 .3em}
 main .duo > :is(.pa,.pb,.pc,.pd,.pe),main .pbox{background:color-mix(in srgb,var(--p) 11%,var(--bg));border:2px solid var(--p)}
 .duo > :is(.pa,.pb,.pc,.pd,.pe) > b,.pbox > b{color:var(--p)}
 .duo.three{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -606,7 +606,7 @@ main .duo p,main .pbox p,main .week span,main .stairs span,main .key,main .must,
 .blind .bt{font-size:1.1em;margin-bottom:6px}
 
 /* the one warning a slide must not lose */
-.must{display:flex;gap:16px;align-items:center;margin-top:18px;padding:16px 20px;border-radius:16px;background:var(--ink);color:var(--bg);font-weight:700}
+.must{display:flex;gap:16px;align-items:center;margin-top:18px;padding:16px 20px;border-radius:16px;background:color-mix(in srgb,var(--yellow) 16%,var(--bg));border:2px solid var(--yellow);font-weight:700}
 .must i{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--yellow);color:var(--on-yellow);font-style:normal;font-size:26px;font-weight:800}
 .must b{display:block;font-size:1.1em}
 /* ways that do not work: what is said, and why it fails */
@@ -644,3 +644,5 @@ html:has(body.present){overscroll-behavior-x:none}
 .say label{display:inline-flex;align-items:center;gap:6px;min-height:40px;cursor:pointer}
 .say input{width:18px;height:18px;margin:0;accent-color:var(--ink)}
 .say small{font-size:13px}
+/* a figure in a small box: a line no taller than the box, in the font that draws it, and a nudge down (Persian figures sit high on their line) keep it in the middle */
+.stairs div > b,.must i,.steps div::before,.todo li::before,.cycle .c i,.nbtn b,.kn{font-family:"Vazirmatn",sans-serif;line-height:1;padding-top:.19em}
