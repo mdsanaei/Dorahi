@@ -481,7 +481,14 @@ main h1,main h2{text-wrap:balance}
 /* ---- cases: boxes shared by every case ---- */
 .ptabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .ptabs button,.opts button{min-height:42px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font:inherit;font-size:15px;font-weight:700;color:inherit}
-.ptabs button[aria-pressed=true],.opts button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* the chosen button: a soft tint with an edge of the same colour; a person's tab takes that person's colour, like the box under it */
+:is(.ptabs,.opts,.pick,.sides) button[aria-pressed=true]{--c:var(--yellow);background:color-mix(in srgb,var(--c) 28%,var(--bg));border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+.ptabs button[aria-pressed=true]:has(.nm){background:color-mix(in srgb,var(--c) 13%,var(--bg))}
+.ptabs button[aria-pressed=true]:has(.pa){--c:light-dark(#1f5fbf,#8db8ff)}
+.ptabs button[aria-pressed=true]:has(.pb){--c:light-dark(#a02c78,#f09bd0)}
+.ptabs button[aria-pressed=true]:has(.pc){--c:light-dark(#0c7566,#62d5bf)}
+.ptabs button[aria-pressed=true]:has(.pd){--c:light-dark(#9a4a00,#f0ad6c)}
+.ptabs button[aria-pressed=true]:has(.pe){--c:light-dark(#6240b8,#bda6ff)}
 .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
 .duo > div{border-radius:16px;padding:16px 18px;background:var(--panel);border:2px solid transparent}
 .alt .duo > div{background:var(--bg)}
@@ -519,7 +526,7 @@ button.blind i{font-style:normal;font-size:30px;font-weight:800;line-height:1;co
 b.pa,b.pb,b.pc,b.pd,b.pe{color:var(--p)}
 /* a name inside running text, coloured by site.js; on a filled background it sits on a small plate of its own */
 .nm{color:var(--p);font-weight:800}
-.key .nm,.stairs .nm,.must .nm,[aria-pressed=true] .nm,.split .nm{background:var(--bg);border-radius:6px;padding:0 .3em}
+.key .nm,.stairs .nm,.must .nm,.split .nm{background:var(--bg);border-radius:6px;padding:0 .3em}
 main .duo > :is(.pa,.pb,.pc,.pd,.pe),main .pbox{background:color-mix(in srgb,var(--p) 11%,var(--bg));border:2px solid var(--p)}
 .duo > :is(.pa,.pb,.pc,.pd,.pe) > b,.pbox > b{color:var(--p)}
 .duo.three{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -554,7 +561,6 @@ main .bub:is(.pa,.pb,.pc,.pd,.pe){background:color-mix(in srgb,var(--p) 13%,var(
 .range::-moz-range-thumb{width:40px;height:40px;border-radius:50%;background:var(--yellow);border:4px solid var(--ink)}
 .sides{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:4px}
 .sides button{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font:inherit;font-size:16px;font-weight:700;color:inherit;cursor:pointer}
-.sides button[aria-pressed=true]{border:2px solid var(--ink)}
 @media(max-width:640px){.sides{grid-template-columns:minmax(0,1fr)}}
 
 /* number keys: the badge names the key that presses the button */
@@ -575,7 +581,6 @@ main .khint{font-size:16px;color:var(--slate);margin:12px 0 0}
 .pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media(max-width:640px){.pick{grid-template-columns:minmax(0,1fr)}}
 .pick button{padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font:inherit;font-size:17px;color:inherit;cursor:pointer}
-.pick button[aria-pressed=true]{border:2px solid var(--ink);background:color-mix(in srgb,var(--yellow) 28%,var(--bg))}
 /* share of a whole, and cost bars */
 .split{display:flex;gap:4px;margin-top:14px}
 .split div{padding:14px 16px;border-radius:14px;background:var(--panel2);font-weight:700}

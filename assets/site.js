@@ -376,7 +376,7 @@ window.KIT = (function () {
   const tabs = (el, names, body) => {
     const draw = k => {
       el.innerHTML = `<div class="ptabs">${names.map((n, i) => `<button type="button" aria-pressed="${i === k}">${n}</button>`).join("")}</div><div aria-live="polite">${body(k)}</div>`;
-      el.querySelectorAll(".ptabs button").forEach((b, i) => b.addEventListener("click", () => { draw(i); el.querySelectorAll(".ptabs button")[i].focus({ preventScroll: true }); }));
+      el.querySelectorAll(".ptabs button").forEach((b, i) => b.addEventListener("click", e => { draw(i); el.querySelectorAll(".ptabs button")[i].focus({ preventScroll: true, focusVisible: !e.detail }); }));
     };
     draw(0);
   };
@@ -410,7 +410,7 @@ window.KIT = (function () {
         <p class="big">${x.say}</p>
         ${down ? `<div class="blind long" role="status"><b class="bt">این نگاه چه چیزی را نمی‌بیند؟</b>${rows(x.miss)}</div>` : `<div class="view">${rows(x.why)}</div><button class="blind" type="button" data-nx><i>؟</i><span><b>این نگاه چه چیزی را نمی‌بیند؟</b>اول خودتان حدس بزنید، بعد اینجا را بزنید.</span></button>`}
         ${down ? `<div class="pnav"><button class="btn" type="button" data-pv>برگشت به استدلال</button>${end ? "" : '<button class="btn y" type="button" data-nx>نگاه بعدی</button>'}</div>` : p ? '<button type="button" data-pv style="display:none"></button>' : ""}${end ? '<button type="button" data-nx style="display:none">از اول</button>' : ""}`;
-      el.querySelectorAll(".ptabs button").forEach((b, i) => b.onclick = () => { draw(i * 2); el.querySelectorAll(".ptabs button")[i].focus({ preventScroll: true }); });
+      el.querySelectorAll(".ptabs button").forEach((b, i) => b.onclick = e => { draw(i * 2); el.querySelectorAll(".ptabs button")[i].focus({ preventScroll: true, focusVisible: !e.detail }); });
       const nx = el.querySelector("[data-nx]"), pv = el.querySelector("[data-pv]");
       if (nx && !end) nx.onclick = () => draw(p + 1);
       if (pv) pv.onclick = () => draw(p - 1);
