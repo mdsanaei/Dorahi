@@ -633,4 +633,6 @@ html:has(body.present){overscroll-behavior-x:none}
 .say button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
 .say button:hover{background:var(--panel2)}
 .say button i{font-style:normal;font-size:11px;min-width:14px;text-align:center}
+.say label{display:inline-flex;align-items:center;gap:6px;min-height:40px;cursor:pointer}
+.say input{width:18px;height:18px;margin:0;accent-color:var(--ink)}
 .say small{font-size:13px}

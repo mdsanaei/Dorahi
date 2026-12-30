@@ -6,7 +6,6 @@
 
 خروجی: assets/audio/<نام>/<کلید>.mp3 و فهرست assets/audio/list.js که پخش‌کنندهٔ صفحه آن را می‌خواند.
 نسخهٔ اصلی wav در private/audio می‌ماند که در گیت نمی‌آید. کلید از متغیر GEMINI_API_KEY خوانده می‌شود.
-پس از هر ساخت، عدد ?v= را در صفحه‌های cases بالا ببرید.
 سهمیهٔ رایگان: ۱۰ درخواست در روز؛ هر روز همان دستور را دوباره اجرا کنید تا بخش‌های مانده ساخته شود.
 برای mp3 برنامهٔ freaccmd (fre:ac) لازم است. فقط برای متن عمومی: در نسخهٔ رایگان، گوگل از متن استفاده می‌کند.
 """
@@ -105,9 +104,15 @@ def write_list():
                 found[key] = [round(seconds(wav)), hashlib.sha256(mp3.read_bytes()).hexdigest()[:8]]
         if found:
             out[case[:2]] = {"dir": case, "pages": found}
-    (MP3 / "list.js").write_text(
-        "// ساختهٔ tools/audio/make_audio.py؛ دستی عوض نشود. هر صفحه: [ثانیه، نسخه]\nwindow.AUDIO = "
-        + json.dumps(out, ensure_ascii=False) + ";\n", encoding="utf-8", newline="\n")
+    js = ("// ساختهٔ tools/audio/make_audio.py؛ دستی عوض نشود. هر صفحه: [ثانیه، نسخه]\nwindow.AUDIO = "
+          + json.dumps(out, ensure_ascii=False) + ";\n")
+    (MP3 / "list.js").write_text(js, encoding="utf-8", newline="\n")
+    ver = hashlib.sha256(js.encode()).hexdigest()[:8]  # تا مرورگر فهرست کهنه را نگه ندارد
+    for f in (ROOT / "cases").glob("*.html"):
+        old = f.read_bytes()
+        new = re.sub(rb"audio/list\.js\?v=\w+", b"audio/list.js?v=" + ver.encode(), old)
+        if new != old:
+            f.write_bytes(new)
 
 
 def main():

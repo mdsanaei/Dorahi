@@ -694,12 +694,16 @@ window.KIT = (function () {
 }
 
 // Read-aloud: a button under the title of every page whose recording is in assets/audio/list.js (see tools/audio).
+// With "go on by itself" ticked (the default) it plays like a podcast: page after page, skipping pages not recorded yet.
 {
   const A = (window.AUDIO || {})[document.body.dataset.lesson];
   if (A) {
-    const fa = window.COURSE.fa, au = new Audio();
+    const fa = window.COURSE.fa, S = window.AIB.store, AUTO = "mcc-autoplay-v1", GAP = 1200;
+    const au = new Audio();
     au.preload = "none";
-    let on = null; // the button whose recording is loaded
+    let on = null, wait = 0; // the button whose recording is loaded; the short silence before the next page
+    let auto = S.get(AUTO) !== 0;
+    const slides = [...document.querySelectorAll(".slide")];
     const time = s => fa(Math.floor(s / 60)) + ":" + fa(String(Math.floor(s % 60)).padStart(2, "0"));
     // the four views are one slide with eight recordings: the open view, and its argument (a) or blind spot (b)
     const keyOf = s => {
@@ -707,41 +711,90 @@ window.KIT = (function () {
       const t = [...s.querySelectorAll(".ptabs button")].findIndex(b => b.getAttribute("aria-pressed") === "true");
       return t < 0 ? "" : `s-lens-${t + 1}${s.querySelector(".blind.long") ? "b" : "a"}`;
     };
+    const order = slides.flatMap(s => (s.id !== "s-lens" ? [s.id] : ["1a", "1b", "2a", "2b", "3a", "3b", "4a", "4b"].map(x => "s-lens-" + x)).map(k => ({ s, k })));
+    const playing = () => on && (!au.paused || wait);
     const paint = b => {
-      const p = A.pages[b.dataset.key], live = b === on, run = live && !au.paused;
-      b.parentNode.hidden = !p;
+      const p = A.pages[b.dataset.key], live = b === on, run = live && playing();
+      b.closest(".say").hidden = !p;
       if (!p) return;
-      b.innerHTML = `<i aria-hidden="true">${run ? "❚❚" : "▶"}</i>${run ? "مکث" : live && au.currentTime ? "ادامهٔ صدا" : "شنیدن این صفحه"}`;
+      b.innerHTML = `<i aria-hidden="true">${run ? "❚❚" : "▶"}</i>${run ? "مکث" : live && au.currentTime ? "ادامهٔ پخش" : "پخش صدا"}`;
       b.nextElementSibling.textContent = live && au.currentTime ? `${time(au.currentTime)} از ${time(p[0])}` : time(p[0]);
     };
-    const halt = () => { const b = on; au.pause(); on = null; if (b) paint(b); };
-    const toggle = b => {
-      if (b === on) { if (au.paused) au.play().catch(halt); else au.pause(); return; }
+    const halt = () => { const b = on; clearTimeout(wait); wait = 0; au.pause(); on = null; if (b) paint(b); };
+    const start = b => {
       halt();
       on = b;
       au.src = `../assets/audio/${A.dir}/${b.dataset.key}.mp3?v=${A.pages[b.dataset.key][1]}`;
-      au.play().catch(halt);
+      au.play().catch(() => { if (on === b && au.paused) halt(); });
     };
-    ["play", "pause", "timeupdate"].forEach(e => au.addEventListener(e, () => on && paint(on)));
-    ["ended", "error"].forEach(e => au.addEventListener(e, halt));
+    const toggle = b => {
+      if (b !== on) start(b);
+      else if (wait) halt();
+      else if (au.paused) au.play().catch(halt);
+      else au.pause();
+    };
+    const sync = b => {
+      const k = keyOf(b.closest(".slide"));
+      if (b.dataset.key === k) return;
+      const go = b === on && playing() && auto;
+      if (b === on) halt();
+      b.dataset.key = k; paint(b);
+      if (go && A.pages[k]) start(b);
+    };
+    const btnOf = s => s.querySelector(".say button");
+    // open a page, and inside the four views the right one of the eight, then play it
+    const go = ({ s, k }) => {
+      halt();
+      if (s.id === "s-lens") {
+        const skip = s.querySelector("[data-skip]"); if (skip) skip.click();
+        s.querySelectorAll(".ptabs button")[k[7] - 1].click();
+        if (k.endsWith("b")) s.querySelector(".blind[data-nx]").click();
+        sync(btnOf(s));
+      }
+      if (location.hash !== "#" + s.id) location.replace("#" + s.id);
+      else if (!document.body.classList.contains("present")) s.scrollIntoView();
+      start(btnOf(s));
+    };
+    const after = k => order.slice(order.findIndex(x => x.k === k) + 1).find(x => A.pages[x.k]);
 
-    const btns = [...document.querySelectorAll(".slide")].filter(s => s.id === "s-lens" || A.pages[s.id]).map(s => {
+    slides.filter(s => s.id === "s-lens" || A.pages[s.id]).forEach(s => {
       const w = document.createElement("div");
       w.className = "say";
-      w.innerHTML = '<button type="button" title="پخش یا مکث صدا (کلید P)"></button><span dir="ltr"></span><small>صدای هوش مصنوعی</small>';
+      w.innerHTML = '<button type="button" title="پخش یا مکث صدا (کلید P)"></button><span></span><label><input type="checkbox">رفتن خودکار به صفحهٔ بعد</label><small>صدای هوش مصنوعی</small>';
       s.querySelector("h1,h2").after(w);
-      const b = w.firstChild;
-      const sync = () => { const k = keyOf(s); if (b.dataset.key === k) return; if (b === on) halt(); b.dataset.key = k; paint(b); };
+      const b = w.firstChild, c = w.querySelector("input");
+      c.checked = auto;
+      c.addEventListener("change", () => {
+        auto = c.checked; S.set(AUTO, auto ? 1 : 0);
+        document.querySelectorAll(".say input").forEach(x => x.checked = auto);
+        if (!auto && wait) halt();
+        c.blur(); // give the arrow keys back to the slides
+      });
+      b.dataset.key = keyOf(s);
       b.addEventListener("click", () => toggle(b));
-      sync();
-      if (s.id === "s-lens") new MutationObserver(sync).observe(s.querySelector(".demo"), { childList: true });
-      return b;
+      paint(b);
+      if (s.id === "s-lens") new MutationObserver(() => sync(b)).observe(s.querySelector(".demo"), { childList: true });
     });
-    document.addEventListener("slidechange", halt);
+
+    ["play", "pause", "timeupdate"].forEach(e => au.addEventListener(e, () => on && paint(on)));
+    au.addEventListener("error", halt);
+    au.addEventListener("ended", () => {
+      const n = on && auto && !document.activeElement.matches("main textarea") && after(on.dataset.key);
+      if (!n) return halt();
+      wait = setTimeout(() => go(n), GAP); paint(on);
+    });
+    // moved by hand while it plays: the voice moves along
+    document.addEventListener("slidechange", () => {
+      const s = document.querySelector(".slide.on");
+      if (!on || s.contains(on)) return;
+      const more = playing() && auto, b = btnOf(s);
+      halt();
+      if (more && b && A.pages[b.dataset.key]) start(b);
+    });
     document.addEventListener("keydown", e => {
       if (e.code !== "KeyP" || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input,textarea,select")) return;
-      const b = btns.find(x => x === on) || btns.find(x => x.closest(".slide.on"));
-      if (b && !b.parentNode.hidden) { e.preventDefault(); toggle(b); }
+      const s = document.querySelector(".slide.on"), b = on || (s && btnOf(s));
+      if (b && !b.closest(".say").hidden) { e.preventDefault(); toggle(b); }
     });
   }
 }
